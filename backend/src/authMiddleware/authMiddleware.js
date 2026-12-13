@@ -35,7 +35,7 @@ const authMiddleware = async (req, res, next) => {
             })
         }
 
-        req.uesr = user;
+        req.user = user;
         next()
     }catch(error){
         return res.status(500).json({

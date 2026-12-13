@@ -22,7 +22,6 @@ const Users = () => {
             const res = await axios.post(`/register`, registerUser)
             toast(res?.data?.message)
             setRegisterUser(initialField)
-              console.log("registerUser", registerUser)
         }else{
             toast("All the fields are required")
             return

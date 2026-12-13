@@ -83,9 +83,10 @@ const fetchOrder = async (req, res) => {
             .select("-__v");
 
         if (!orderList.length) {
-            return res.status(404).json({
-                "success": true,
-                "orderList": []
+            return res.status(200).json({
+                message: "No order found",
+                success: true,
+                orderList: []
             })
         }
         return res.status(200).json({
@@ -112,9 +113,10 @@ const fetchOrderList = async (req, res) => {
             .populate("user", "username email");
 
         if (!orderList.length) {
-            return res.status(404).json({
-                "success": true,
-                "orderList": []
+            return res.status(200).json({
+                success: true,
+                message: "No order found",
+                orderList: [],
             })
         }
         return res.status(200).json({
@@ -204,8 +206,6 @@ const fetchAdminOrderById = async (req, res) => {
 
 const updateOrder = async (req, res) => {
 
-    console.log("req.params.id", req.params.id)
-
     if (!mongoose.isValidObjectId(req.params.id)) {
         return res.status(400).json({
             success: false,
@@ -220,9 +220,7 @@ const updateOrder = async (req, res) => {
             { status },
             { new: true, runValidators: true }
         )
-
-        console.log("first", order)
-
+        
         if (!order) {
             return res.status(404).json({
                 success: false,

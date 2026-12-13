@@ -9,7 +9,7 @@ import CreateCart from './CreateCart'
 import FetchCart from './FetchCart'
 
 let fields = {productId: "", qty: "" } // userId: "" taking backend from auth users
-let idParams = "/6acca68d0daa385330094c11" // userId
+// let idParams = "/6acca68d0daa385330094c11" // userId
 
 const Cart = () => {
   const [cartFields, setCartFields] = useState(fields)
@@ -19,7 +19,7 @@ const Cart = () => {
   //   const { isPanding: isUpadatePanding, mutation: updateMutation, error: updateError } = useApiMutation("/cart", "PUT", ["cart"], getAuthHeader)
   const { isPanding: isDeletePanding, mutate: deleteMutate, error: deleteError } = useApiMutation("/cart", "DELETE", ["cart"], getAuthHeader)
 
-  const { isPanding, data, error } = useApiQuery(["cart"], "/cart", getAuthHeader, idParams)
+  const { isPanding, data, error } = useApiQuery(["cart"], "/cart", getAuthHeader)
   const { header, cartBtn } = cartData
 
   const onSubmit = (e) => {

@@ -154,7 +154,8 @@ export async function login(req, res) {
         user: {
             username: user.username,
             email: user.email,
-            role: user.role
+            role: user.role,
+            id: user._id,
         },
         accessToken
     })
@@ -205,7 +206,8 @@ export async function getMe(req, res) {
             user: {
                 username: user.username,
                 email: user.email,
-                role: user.role
+                role: user.role,
+                id: user._id,
             }
         })
     }catch(error){

@@ -6,8 +6,7 @@ import productModel from "../models/product.model.js";
 const createCart = async (req, res) => {
     try {
         const userId = req.user._id;
-        const { uId, productId, qty, } = req.body
-        console.log(uId)
+        const { productId, qty, } = req.body
         //validate input
         if (!mongoose.isValidObjectId(productId) || !Number.isInteger(qty) || qty < 1) {
             return res.status(404).json(
@@ -29,7 +28,7 @@ const createCart = async (req, res) => {
         }
 
         //Create a cart item or update the existing item's quantity
-        const cartItem = await cartModel.findByIdAndUpdate(
+        const cartItem = await cartModel.findOneAndUpdate(
             { userId, productId },
             { $set: { qty } },
             {
@@ -41,7 +40,7 @@ const createCart = async (req, res) => {
 
         return res.status(201).json({
             succuss: true,
-            message: "Cart updated successfully",
+            message: "Item added to Cart successfully",
             cartItem
         })
 
@@ -70,18 +69,58 @@ const fetchCarts = async (req, res) => {
     }
 }
 
-const removeCart = async (req, res) => {
-    const userId = req.user._id
-    const { productId } = req.params
+const updateQuantity = async (req, res) => {
+    const { userId } = req.user._id
+    const { qty } = req.body
+    const { cartId } = req.params
+
+    if (!mongoose.isValidObjectId(cartId) || !Number.isInteger(qty) || qty < 1) {
+        return res.status(400).json({
+            success: false,
+            message: "Invalid product id"
+        })
+    }
 
     try {
-        if (!mongoose.isValidObjectId(productId)) {
+        const productQty = await cartModel.findByIdAndUpdate(
+            { _id: cartId, userId },
+            { $set: { qty } },
+            { new: true, runValidators: true }).select("-__v")
+
+        if (!productQty) {
+            res.status(404).json({
+                message: "cart item not found to update",
+                success: false
+            })
+        }
+
+        return res.status(200).json({
+            message: "Quantity is updated successfully",
+            success: true
+        })
+
+    } catch (err) {
+        res.status(404).json({
+            message: err.message,
+            success: false
+        })
+    }
+
+
+}
+
+const removeCart = async (req, res) => {
+    const userId = req.user._id
+    const { cartId } = req.params
+
+    try {
+        if (!mongoose.isValidObjectId(cartId)) {
             return res.status(400).json({
                 success: false,
                 message: "Invalid product Id"
             })
         }
-        const cartItem = await cartModel.findOneAndDelete({ userId, productId })
+        const cartItem = await cartModel.findOneAndDelete({ _id: cartId, userId })
         if (!cartItem) {
             return res.status(404).json({
                 success: false,
@@ -105,5 +144,6 @@ const removeCart = async (req, res) => {
 export {
     createCart,
     fetchCarts,
-    removeCart
+    removeCart,
+    updateQuantity
 }
