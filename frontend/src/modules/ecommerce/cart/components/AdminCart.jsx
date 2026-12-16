@@ -11,7 +11,7 @@ import FetchCart from './FetchCart'
 let fields = {productId: "", qty: "" } // userId: "" taking backend from auth users
 // let idParams = "/6acca68d0daa385330094c11" // userId
 
-const Cart = () => {
+const AdminCart = () => {
   const [cartFields, setCartFields] = useState(fields)
   const [isEditId, setIsEditId] = useState(null)
   const [isOpen, setIsOpen] = useState(false)
@@ -93,4 +93,4 @@ const Cart = () => {
   )
 }
 
-export default Cart
+export default AdminCart

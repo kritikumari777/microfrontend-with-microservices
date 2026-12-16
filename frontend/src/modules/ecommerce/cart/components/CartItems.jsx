@@ -1,11 +1,11 @@
 import React from 'react'
-import { Button } from "./../../../../../shared/ui/Button.jsx"
-import { cartItemData } from '../constants/cartItem.constant.js'
+import { Button } from '../../../../shared/ui/Button.jsx'
+import { cartItemData } from '../constants/cart.constant.js'
 
 const CartItems = (props) => {
 
-    const { data, isPanding, error, isDeletPending, onDelete, onUpdateQty } = props
-    const { increaseBtn, decreaseBtn, removeBtn } = cartItemData
+    const { data, isPanding, error, isDeletPending, onDelete, onUpdateQty, onOrder } = props
+    const { increaseBtn, decreaseBtn, removeBtn, orderBtn } = cartItemData
     
     if (isPanding) return <p>Loading ...</p>
     if (error) return <p>Something Went Wrong - {error.message}</p>
@@ -25,6 +25,8 @@ const CartItems = (props) => {
                 </div>
 
             ))}
+            <Button className='btn btn-danger m-2' type='button' text={orderBtn?.btnOrderText} onClick={onOrder} />
+
         </div>
     )
 }

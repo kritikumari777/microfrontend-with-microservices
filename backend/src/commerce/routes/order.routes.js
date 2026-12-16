@@ -1,5 +1,5 @@
 import { Router } from "express";
-
+import authMiddleware from "../../authMiddleware/authMiddleware.js"
 import {
     createOrder,
     fetchOrder,
@@ -13,13 +13,13 @@ import {
 const orderRouter = Router();
 
 // Customer
-orderRouter.post("/", createOrder);
-orderRouter.get("/", fetchOrder);
+orderRouter.post("/", authMiddleware, createOrder);
+orderRouter.get("/",authMiddleware, fetchOrder);
 
 // Admin
-orderRouter.get("/orderList", fetchOrderList);
-orderRouter.get("/totalSales", totalSales);
-orderRouter.get("/totalOrder", totalOrder);
+orderRouter.get("/orderList", authMiddleware, fetchOrderList);
+orderRouter.get("/totalSales", authMiddleware, totalSales);
+orderRouter.get("/totalOrder", authMiddleware, totalOrder);
 
 // Customer order detail
 orderRouter.get("/:id", fetchOrderById);

@@ -46,6 +46,25 @@ const cartData = {
     ]
 }
 
+const cartItemData = {
+    increaseBtn:{
+        btnText: "⬆️"
+    },
+    decreaseBtn:{
+        btnText: "⬇️"
+    },
+    removeBtn:{
+        btnLoadingText: "Loading",
+        btnRemoveText: "Remove"
+    },
+    orderBtn:{
+        btnLoadingText: "Loading",
+        btnOrderText: "Place Order"
+    },
+
+}
+
 export {
-    cartData
+    cartData,
+    cartItemData
 }

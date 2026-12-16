@@ -7,7 +7,7 @@ import { getAuthHeader } from "../../../../shared/services/api.services"
 import { useApiQuery } from '../../../../shared/custome-hook/useApiQuery'
 import { categoryData } from '../contstant/category.constant'
 
-const Category = () => {
+const AdminCategory = () => {
 
     const [categoryFields, setCategoryFields] = useState({ name: "", icon: "" })
     const [isEditId, setIsEditId] = useState(null)
@@ -94,4 +94,4 @@ const Category = () => {
     )
 }
 
-export default Category
+export default AdminCategory
