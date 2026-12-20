@@ -11,7 +11,7 @@ const EditOrder = (props) => {
 
   return (
     <Modal isOpen={isOpen} setIsOpen={() => setIsOpen(prev => !prev)} className="w-95 h-30 m-auto">
-      <FormComp data={fields} formData={ordersFields}
+      <FormComp fields={fields} formData={ordersFields}
         btnType={btnFields?.btnType} btnText={text}
         onChange={(e) => onChangeObj(e, setOrdersFields)}
         isCancle={isEditId && true}

@@ -18,7 +18,7 @@ const CreateSupplier = (props) => {
       <Modal isOpen={isOpen} setIsOpen={setIsOpen} className="w-95 h-95 m-auto">
         <>
         <h5>{title}</h5>
-        <FormComp data={fields} formData={suppilerFields}
+        <FormComp fields={fields} formData={suppilerFields}
           btnType={btnFields?.btnType} btnText={text}
           onChange={(e) => onChangeObj(e, setSuppilerFields)}
           isCancle={isEditId && true}

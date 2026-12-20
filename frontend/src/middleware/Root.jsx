@@ -22,6 +22,7 @@ import UserProfile from "../modules/customer/profile/components/UserProfile"
 import Home from "../modules/customer/components/Home"
 import CustomerCart from "../modules/ecommerce/cart/components/CustomerCart"
 import CustomerCategory from "../modules/ecommerce/category/components/CustomerCategory"
+import CheckoutPage from "../modules/ecommerce/cart/components/CheckoutPage"
 
 const Root = () => {
   return (
@@ -45,6 +46,7 @@ const Root = () => {
           <Route path='category' element={<CustomerCategory />} />
           <Route path='about' element={<About />} />
           <Route path='contact' element={<Contact />} />
+          <Route path='checkout' element={<CheckoutPage />} />
           <Route path="logout" element={<Logout />} />
         </Route>
 

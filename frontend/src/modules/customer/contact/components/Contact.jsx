@@ -22,7 +22,7 @@ const Contact = () => {
             <nav className='my-2 bg-amber-50'>
                 <p className='text-emerald-800 text-2xl'>{header}</p>
                 <FormComp
-                    data={fields}
+                    fields={fields}
                     formData={contactFields}
                     btnText={btnFields?.btnText}
                     btnType={btnFields?.btnType}

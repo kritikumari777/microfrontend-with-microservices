@@ -22,7 +22,7 @@ const Register = () => {
     return (
         <div className='card pt-10 w-80 mx-auto my-5 py-3'>
             <Header text={header} />
-            <FormComp data={fields} formData={registerUser} btnType={btnFields?.btnType} btnText={btnFields?.btnText} onChange={(e) => onChangeObj(e, setRegisterUser)} onSubmit={handleSubmit} />
+            <FormComp fields={fields} formData={registerUser} btnType={btnFields?.btnType} btnText={btnFields?.btnText} onChange={(e) => onChangeObj(e, setRegisterUser)} onSubmit={handleSubmit} />
         </div>
     )
 }

@@ -18,7 +18,7 @@ const CreateProduct = (props) => {
     <>
       <Modal isOpen={isOpen} setIsOpen={() => setIsOpen(prev => !prev)} className="w-95 h-90 m-auto">
         <h3>{title}</h3>
-        <FormComp data={fields} formData={productFields}
+        <FormComp fields={fields} formData={productFields}
           btnType={btnFields?.btnType} btnText={text}
           onChange={(e) => onChangeObj(e, setProductFields)}
           isCancle={isEditId && true}

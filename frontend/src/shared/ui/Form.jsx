@@ -5,12 +5,12 @@ import Select from './Select'
 
 const FormComp = (props) => {
 
-    const { data, formData, btnType, btnText, onChange, onSubmit, onCancle,  isCancle, selectList} = props
+    const { fields, formData, btnType, btnText, onChange, onSubmit, onCancle,  isCancle, selectList} = props
 
     return (
         <form onSubmit={onSubmit}>
             <div className=''>
-                {data?.map((item, i) => {
+                {fields?.map((item, i) => {
                     if (item?.type === "select") {
                         return (
                             <Select key={i} label={item?.label} name={item?.name} value={formData[item?.name]|| ""} roles={selectList || item?.roles} onChange={onChange} />

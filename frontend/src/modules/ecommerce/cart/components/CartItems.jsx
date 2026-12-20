@@ -4,8 +4,8 @@ import { cartItemData } from '../constants/cart.constant.js'
 
 const CartItems = (props) => {
 
-    const { data, isPanding, error, isDeletPending, onDelete, onUpdateQty, onOrder } = props
-    const { increaseBtn, decreaseBtn, removeBtn, orderBtn } = cartItemData
+    const { data, isPanding, error, isDeletPending, onDelete, onUpdateQty, onCheckout } = props
+    const { increaseBtn, decreaseBtn, removeBtn, checkoutBtn } = cartItemData
     
     if (isPanding) return <p>Loading ...</p>
     if (error) return <p>Something Went Wrong - {error.message}</p>
@@ -25,7 +25,7 @@ const CartItems = (props) => {
                 </div>
 
             ))}
-            <Button className='btn btn-danger m-2' type='button' text={orderBtn?.btnOrderText} onClick={onOrder} />
+            <Button className='btn btn-success m-2 mb-4' type='button' text={checkoutBtn?.btnCheckoutText} onClick={onCheckout} />
 
         </div>
     )

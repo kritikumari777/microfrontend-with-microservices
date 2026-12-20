@@ -16,7 +16,7 @@ const CreateUsers = (props) => {
     <>
       <div className="flex-1">
         <h5>{title}</h5>
-        <FormComp data={fields} formData={registerUser}
+        <FormComp fields={fields} formData={registerUser}
           btnType={btnFields?.btnType} btnText={loading ? "Loading" : btnFields?.btnText}
           onChange={(e) => onChangeObj(e, setRegisterUser)}
           onSubmit={onSubmit}

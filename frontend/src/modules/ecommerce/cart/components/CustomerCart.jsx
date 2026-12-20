@@ -2,13 +2,14 @@ import { useState } from "react"
 import { useApiMutation } from "../../../../shared/custome-hook/useApiMutation"
 import { useApiQuery } from "../../../../shared/custome-hook/useApiQuery"
 import { getAuthHeader } from "../../../../shared/services/api.services"
-// import CustomerOrder from "../../orders/components/CustomerOrder.jsx"
 import CartItems from "./CartItems"
-import CustomerOrder from "../../orders/components/CustomerOrder"
+import CheckoutPage from "./CheckoutPage"
 
 const CustomerCart = () => {
 
-  const [openOrderSummary, setOpenOrderSummary] = useState(false)
+  const [openCheckout, setOpenCheckout] = useState(false)
+  const { isPanding: isCartPanding , data: cartData, error: cartError } = useApiQuery(["cart"], "/cart", getAuthHeader)
+  const { isPanding: isCheckoutPanding , data: checkoutData, error: checkoutError } = useApiQuery(["checkout"], "/checkout", getAuthHeader)
   const { isPanding, data, error } = useApiQuery(["cart"], "/cart", getAuthHeader)
   const { isPanding: isUpadatePanding, mutate: updateMutate, error: updateError } = useApiMutation("/cart", "PATCH", ["cart"], getAuthHeader)
   const { isPanding: isDeletePanding, mutate: deleteMutate, error: deleteError } = useApiMutation("/cart", "DELETE", ["cart"], getAuthHeader)
@@ -25,16 +26,21 @@ const CustomerCart = () => {
   return (
     <>
       {
-        openOrderSummary ?
-          <CustomerOrder /> :
+        openCheckout ?
+          <CheckoutPage  
+          cartData={cartData?.cartItems}
+          data={checkoutData?.checkoutSummary}
+          error={checkoutError}
+          isPanding={isCheckoutPanding}
+          /> :
           <CartItems
-            isPanding={isPanding}
-            data={data?.cartItems}
-            error={error}
+            isPanding={isCartPanding}
+            data={cartData?.cartItems}
+            error={cartError}
             onDelete={onDelete}
             onUpdateQty={onUpdateQty}
             isDeletePanding={isDeletePanding}
-            onOrder={() => setOpenOrderSummary(!openOrderSummary)}
+            onCheckout={() => setOpenCheckout(!openCheckout)}
           />
       }
     </>

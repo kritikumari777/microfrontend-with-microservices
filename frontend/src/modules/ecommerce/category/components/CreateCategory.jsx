@@ -16,7 +16,7 @@ const CreateCategory = (props) => {
   return (
     <div>
       <h5>{title}</h5>
-      <FormComp data={fields} formData={categoryFields}
+      <FormComp fields={fields} formData={categoryFields}
         btnType={btnFields?.btnType} btnText={text}
         onChange={(e) => onChangeObj(e, setCategoryFields)}
         isCancle= {isEditId && true}

@@ -57,6 +57,10 @@ const cartItemData = {
         btnLoadingText: "Loading",
         btnRemoveText: "Remove"
     },
+    checkoutBtn:{
+        btnLoadingText: "Loading",
+        btnCheckoutText: "Checkout ->"
+    },
     orderBtn:{
         btnLoadingText: "Loading",
         btnOrderText: "Place Order"
@@ -64,7 +68,13 @@ const cartItemData = {
 
 }
 
+const checkoutData = {
+    total: "Total",
+    deliveryFree: "delivery Free"
+}
+
 export {
     cartData,
-    cartItemData
+    cartItemData,
+    checkoutData
 }

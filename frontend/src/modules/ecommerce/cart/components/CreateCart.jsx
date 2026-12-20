@@ -11,7 +11,7 @@ const CreateCart = (props) => {
     <>
       <Modal isOpen={isOpen} setIsOpen={() => setIsOpen(prev => !prev)} className="w-95 h-50 m-auto">
         <h5>{addCart}</h5>
-        <FormComp data={fields} formData={cartFields}
+        <FormComp fields={fields} formData={cartFields}
           btnType={btnFields?.btnType} btnText={isCreatePanding ? Loading : btnFields?.btnText}
           onChange={(e) => onChangeObj(e, setCartFields)}
           isCancle={isEditId && true}
