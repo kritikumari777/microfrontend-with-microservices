@@ -149,6 +149,22 @@ const deleteProduct = async (req, res) => {
     }
 }
 
+//lattar implement atomic stock updates or a stock-reservation mechanism
+
+// const stockUpdate = await productModel.findOneAndUpdate(
+//   {
+//     _id: productId,
+//     stock: { $gte: qty },
+//     isActive: true
+//   },
+//   {
+//     $inc: { stock: -qty }
+//   },
+//   {
+//     new: true
+//   }
+// );
+
 export {
     createProduct,
     fetchProduct,

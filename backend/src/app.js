@@ -9,6 +9,8 @@ import categoryRouter from './commerce/routes/category.routes.js'
 import { errorHandler } from './helpers/error.handler.js'
 import orderRouter from './commerce/routes/order.routes.js'
 import suppilerRouter from './commerce/routes/suppiler.routes.js'
+import addressRouter from './commerce/routes/address.routs.js'
+import checkoutroute from './commerce/routes/checkout.routs.js'
 const app = express()
 
 app.use(express.json())
@@ -31,5 +33,7 @@ app.use("/api/cart", cartRouter)
 app.use("/api/category", categoryRouter);
 app.use("/api/order", orderRouter)
 app.use("/api/supplier", suppilerRouter)
+app.use("/api/address", addressRouter)
+app.use("/api/checkout", checkoutroute)
 
 export default app

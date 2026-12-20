@@ -70,7 +70,7 @@ const fetchCarts = async (req, res) => {
 }
 
 const updateQuantity = async (req, res) => {
-    const { userId } = req.user._id
+    const userId = req.user._id
     const { qty } = req.body
     const { cartId } = req.params
 
@@ -82,7 +82,7 @@ const updateQuantity = async (req, res) => {
     }
 
     try {
-        const productQty = await cartModel.findByIdAndUpdate(
+        const productQty = await cartModel.findOneAndUpdate(
             { _id: cartId, userId },
             { $set: { qty } },
             { new: true, runValidators: true }).select("-__v")
