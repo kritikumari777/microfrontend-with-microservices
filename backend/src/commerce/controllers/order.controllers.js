@@ -7,8 +7,28 @@ const createOrder = async (req, res) => {
     try {
 
         const userId = req.user._id
+        const {shippingAddress} = req.body;
 
-        // 1. Get current user's cart
+        // 1. Validate ahipping address
+        if(!shippingAddress){
+            return res.status(400).json({
+                success: false,
+                message: "Shipping address is required"
+            })
+        }
+
+         const requiredFields = ["fullName", "phone", "address", "city", "state", "pinCode"]
+
+        const missingField = requiredFields.find(field => !shippingAddress[field]?.toString().trim())
+        
+        if(missingField){
+            return req.status(400).json({
+                success:false,
+                message: `${missingField} is required`
+            })
+        }
+       
+         // 2. Fetch cart
         const cartItems = await cartModel.find({ userId }).populate('productId')
 
         if (!cartItems.length) {
@@ -17,15 +37,15 @@ const createOrder = async (req, res) => {
                 message: "Cart  is empty",
             })
         }
-        // 2. Build order item snapshots
+        // 3. Build order item snapshots
         const items = cartItems.map((cardItem) => {
             const product = cardItem.productId;
 
             if (!product) {
-                throw new Error("Product not found");
+                throw new Error("A product in your cart no longer exists");
             }
-
-            const total = product.price * cardItem.qty
+            
+            const total = Number((product.price * cardItem.qty).toFixed(2))
 
             return {
                 productId: product._id,
@@ -36,28 +56,32 @@ const createOrder = async (req, res) => {
             }
         })
 
-        // 3. Calculate subtotal
-        const subTotal = items.reduce((sum, item) => sum + item.total, 0)
-
+        // 4. Calculate subtotal
+        const subTotal = Number(items.reduce((sum, item) => sum + item.total, 0))
+        
+        const deliveryFee = subTotal >=500 ? 0 : 50
         // Later can add shipping, tax, discount, etc.
-        const totalPrice = subTotal
+        const totalAmount = Number(subTotal + deliveryFee).toFixed(2)
+        
+        // 5. Generate unique order number
+        const orderNumber = `ORD-${randomUUID()}`
 
-        // 4. Create order
+        // 6. Create order
         const order = await orderModle.create({
+            orderNumber,
             user: userId,
             items,
             subTotal,
-            totalPrice,
-            shippingAddress: req.body.shippingAddress,
-            city: req.body.city,
-            zip: req.body.zip,
-            country: req.body.country,
-            phone: req.body.phone,
+            totalAmount,
+            deliveryFee,
+            shippingAddress,
+            orderStatus: "Pending",
+            paymentStatus: "Pending"
         })
 
-        await cartModel.deleteMany({
-            userId
-        })
+        // await cartModel.deleteMany({
+        //     userId
+        // })
 
         return res.status(201).json({
             success: true,
@@ -76,56 +100,35 @@ const createOrder = async (req, res) => {
 const fetchOrder = async (req, res) => {
 
     try {
+        const page = Math.max(1, Number(req.query.page) || 1)
 
-        const orderList = await orderModle
+        const limit = Math.min(
+            50, Math.max(1, Number(req.query.limit) || 10)
+        )
+
+        const skip = (page -1)* limit;
+
+        const [orderList, totalOrders] = await Promise.all([orderModle
             .find({ user: req.user._id })
             .sort({ orderedDate: -1 })
-            .select("-__v");
+            .skip(skip)
+            .limit(limit)
+            .select("-__v"),
 
-        if (!orderList.length) {
-            return res.status(200).json({
-                message: "No order found",
-                success: true,
-                orderList: []
-            })
-        }
+            orderModle.countDocuments({user: req.user._id})
+        ]);
+
         return res.status(200).json({
             success: true,
             message: "Orders Fetched sucessfully",
-            orderList
+            orderList,
+            pagination: {
+                currentPage: page,
+                totalPage: Math.cell(totalOrders / limit),
+                totalOrder,
+            }
         })
     } catch (err) {
-        console.log(req)
-        return res.status(500).json({
-            success: false,
-            message: "Internal Server Error"
-        })
-    }
-
-}
-const fetchOrderList = async (req, res) => {
-
-    try {
-        const orderList = await orderModle
-            .find()
-            .sort({ orderedDate: -1 })
-            .select("-__v")
-            .populate("user", "username email");
-
-        if (!orderList.length) {
-            return res.status(200).json({
-                success: true,
-                message: "No order found",
-                orderList: [],
-            })
-        }
-        return res.status(200).json({
-            success: true,
-            message: "Orders Fetched sucessfully",
-            orderList
-        })
-    } catch (err) {
-        console.log(req)
         return res.status(500).json({
             success: false,
             message: "Internal Server Error"
@@ -146,7 +149,7 @@ const fetchOrderById = async (req, res) => {
         }
 
         const order = await orderModle.findOne({ _id: req.params.id, user: req.user._id })
-            .populate('user', "username email")
+            .select("-__v")
 
         if (!order) {
             return res.status(404).json({
@@ -169,6 +172,49 @@ const fetchOrderById = async (req, res) => {
     }
 
 }
+// Admin Order Managment
+
+const fetchOrderList = async (req, res) => {
+
+    try {
+
+        const page = Meth.max(1, Number(req.query.page || 1))
+
+        const limit = Math.min(50, Math.max(1, Number(req.query.limit || 10)))
+
+        const skip = (page - 1) * limit;
+
+        const [orderList, totalOrders] = await Promise.all([orderModle
+            .find()
+            .sort({ createAt: -1 })
+            .skip(skip)
+            .limit(limit)
+            .select("-__v")
+            .populate("user", "username email"),
+
+            orderModle.countDocuments()
+        ]);
+
+        return res.status(200).json({
+            success: true,
+            message: "Orders Fetched sucessfully",
+            orderList,
+            pagination : {
+                currentPage : page,
+                totalPages: Math.ceil(totalOrders, limit),
+                totalOrders,
+            }
+        })
+    } catch (err) {
+        console.log(req)
+        return res.status(500).json({
+            success: false,
+            message: "Internal Server Error"
+        })
+    }
+
+}
+
 const fetchAdminOrderById = async (req, res) => {
 
     try {
@@ -206,6 +252,9 @@ const fetchAdminOrderById = async (req, res) => {
 
 const updateOrder = async (req, res) => {
 
+    try {
+        const { orderStatus  } = req.body
+    
     if (!mongoose.isValidObjectId(req.params.id)) {
         return res.status(400).json({
             success: false,
@@ -213,13 +262,17 @@ const updateOrder = async (req, res) => {
         })
     }
 
-    try {
-        const { status } = req.body
-        const order = await orderModle.findByIdAndUpdate(
-            req.params.id,
-            { status },
-            { new: true, runValidators: true }
-        )
+    const allowedTransitions = {
+        Pending : ["Confirmed", "Cancelled"],
+        Confirmed : ["Processing", "Cancelled"],
+        Processing: ["Shipped", "Cancelled"],
+        Shipped: ["Delivered"],
+        Delivered: [],
+        Cancelled: []
+    }
+
+
+        const order = await orderModle.findById(req.params.id)
         
         if (!order) {
             return res.status(404).json({
@@ -227,6 +280,30 @@ const updateOrder = async (req, res) => {
                 message: "Order Not Found"
             })
         }
+
+        const allowedStatuses = allowedTransitions[order.orderStatus]
+
+        if(!allowedStatuses.includes(orderStatus)){
+            return res.status(400).json({
+                success: false,
+                message: `Connot change order status from ${order.orderStatus} to ${orderStatus}`
+            })
+        }
+
+        // Don't ship or deliver an unpaid order.
+
+        if(
+            ["Shipped", "Delivered"].includes(orderStatus) &&
+            order.paymentStatus !== "Paid"
+        ){
+            return res.status(400).json({
+                success: false,
+                message: "Cannot ship or deliver an unpaid order"
+            })
+        }
+        order.orderStatus = orderStatus;
+
+        await order.save()
 
         return res.status(200).json({
             success: true,
@@ -290,7 +367,8 @@ const totalSales = async (req, res) => {
     try {
 
         const total = await orderModle.aggregate([
-            { $group: { _id: null, totalSales: { $sum: "$totalPrice" } } }
+            {$match: {paymentStatus: "Paid"}},
+            { $group: { _id: null, totalSales: { $sum: "$totalAmount" } } }
         ])
 
         return res.status(200).json({

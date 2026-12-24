@@ -3,16 +3,21 @@ import mongoose from "mongoose";
 const orderItemsSchema = new mongoose.Schema(
     {
         productId: {
-            type: mongoose.Types.ObjectId,
+            type: mongoose.Schema.Types.ObjectId,
             ref: "Product",
             required: true
         },
 
+        // Product snapshot at purchase time
         name: {
             type: String,
-            required: true
+            required: true,
+            trim:true,
         },
-
+        image: {
+            type: String,
+            default: null
+        },
         price: {
             type: Number,
             required: true,
@@ -21,68 +26,133 @@ const orderItemsSchema = new mongoose.Schema(
         qty: {
             type: Number,
             required: true,
-            min: 1
+            min: 1,
+            validate: {
+                validator: Number.isInteger,
+                message: "Quantity must be an integer",
+            }
         },
 
         total: {
             type: Number,
-            required: true
+            required: true,
+            min: 0
         }
+    },
+    { _id: false }
+)
+
+const shippingAddressSchema = new mongoose.Schema(
+    {
+        fullName: {
+            type: String,
+            required: true,
+            trim: true,
+        },
+
+        phone: {
+            type: String,
+            required: true,
+            trim: true,
+        },
+
+        address: {
+            type: String,
+            required: true,
+            trim: true,
+        },
+        city: {
+            type: String,
+            required: true,
+            trim: true
+        },
+
+        state: {
+            type: String,
+            required: true,
+            trim: true,
+        },
+
+        pinCode: {
+            type: String,
+            required: true,
+            trim: true,
+        },
+         country: { 
+            type: String, 
+            default: "India",
+            required: true 
+        },
     },
     { _id: false }
 )
 
 const orderSchema = new mongoose.Schema({
     // can have multiple orders so rap on array
+    orderNumber: {
+        type: String,
+        required: true,
+        unique: true,
+        index:true,
+    },
+
     user: {
         type: mongoose.Types.ObjectId,
         ref: "User",
-        required: true
+        required: true,
+        index:true,
     },
+
     items: {
         type: [orderItemsSchema],
-        required: true
+        required: true,
+        validate: {
+            validator : (items) => items.length > 0, 
+            message : "Order must contain at least one item"
+        }
     },
-    subTotal:{
+
+      shippingAddress: {
+      type: shippingAddressSchema,
+      required: true,
+    },
+
+    subTotal: {
         type: Number,
-        required: true
+        required: true,
+        min: 0
     },
-    totalPrice:{
+
+    deliveryFee: {
         type: Number,
-        required: true
+        required: true,
+        min: 0,
+        default: 0
     },
-    shippingAddress:{
-        type: String,
-        required: true
+
+    totalAmount: {
+        type: Number,
+        required: true,
+        min: 0
     },
-    city:{
+
+    orderStatus: {
         type: String,
-        required: true
-    },
-    zip:{
-        type: String,
-        required: true
-    },
-    country:{
-        type: String,
-        required: true
-    },
-    phone:{
-        type: String,
-        required: true
-    },
-    status:{
-        type: String,
-        enum: [ "Pending", "Confirmed", "Processing", "Shipped", "Delivered", "Cancelled"],
+        enum: ["Pending", "Confirmed", "Processing", "Shipped", "Delivered", "Cancelled"],
         default: 'Pending'
 
     },
-    orderedDate:{
-        type: Date,
-        default: Date.now,
-    }
 
-})
+    paymentStatus: {
+        type: String,
+        enum: ["Pending", "Paid", "Failed", "Refunded"],
+        default: "Pending"
+    },
+},
+
+{timestamps: true}
+
+)
 
 // orderSchema.virtual("id").get( function(){
 //     return this._id.toHexString();
